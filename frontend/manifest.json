@@ -1,0 +1,17 @@
+{
+  "name": "Venti S.A.S - Reportes",
+  "short_name": "Venti SAS",
+  "description": "Sistema de Gestión de Reportes Técnicos de Venti S.A.S",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#002B5C",
+  "theme_color": "#002B5C",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

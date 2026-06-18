@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Servicio</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 10px; margin: 0; padding: 20px; text-transform: uppercase; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        th, td { border: 1px solid #000; padding: 4px; text-align: left; }
+        .header { text-align: center; vertical-align: middle; }
+        .bg-blue { background-color: #002B5C; color: white; font-weight: bold; }
+        .bg-lightblue { background-color: #DDEBF7; font-weight: bold; }
+        .text-center { text-align: center; }
+        .title { font-size: 14px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <table>
+        <tr>
+            <td rowspan="2" class="text-center" style="width: 25%;"><img src="<%= logoUrl %>" alt="Logo" width="100"></td>
+            <td rowspan="2" class="text-center title header" style="width: 50%;">REPORTE DE SERVICIO</td>
+            <td style="width: 25%;">FECHA: <%= new Date(fecha).toLocaleDateString() %></td>
+        </tr>
+        <tr>
+            <td>No: <%= numero_reporte %></td>
+        </tr>
+    </table>
+
+    <table>
+        <tr>
+            <td class="bg-blue" colspan="2">CLIENTE: <%= cliente %></td>
+            <td class="bg-blue" colspan="2">CONTACTO/TEL: <%= contacto_telefono || '' %></td>
+        </tr>
+        <tr>
+            <td colspan="4">ASESOR / CARGO: <%= typeof nombre_asesor !== 'undefined' && nombre_asesor ? nombre_asesor + ' - ' : '' %><%= asesor_cargo %></td>
+        </tr>
+        <tr>
+            <td colspan="2">DIRECCION: <%= direccion %></td>
+            <td colspan="2">CIUDAD: <%= ciudad %></td>
+        </tr>
+        <tr>
+            <td>TIPO DE EQUIPO: <%= tipo_equipo %><%= tipo_equipo === 'OTRO' ? ' - ' + tipo_equipo_otro : '' %></td>
+            <td>CAPACIDAD BTU: <%= capacidad_btu %></td>
+            <td colspan="2">UBICACION: <%= typeof ubicacion !== 'undefined' ? ubicacion : '' %></td>
+        </tr>
+        <tr>
+            <td colspan="2">MANTENIMIENTO: <%= tipo_mantenimiento === 'PREVENTIVO' ? 'PREVENTIVO (X)' : (tipo_mantenimiento === 'CORRECTIVO' ? 'CORRECTIVO (X)' : tipo_mantenimiento) %></td>
+            <td colspan="2">REFRIGERANTE: <%= refrigerante %></td>
+        </tr>
+        <tr>
+            <td colspan="2" class="bg-lightblue text-center">UNIDAD MANEJADORA (U.M)</td>
+            <td colspan="2" class="bg-lightblue text-center">UNIDAD CONDENSADORA (U.C)</td>
+        </tr>
+        <tr>
+            <td colspan="2">MARCA: <%= typeof marca_um !== 'undefined' ? marca_um : '' %></td>
+            <td colspan="2">MARCA: <%= typeof marca_uc !== 'undefined' ? marca_uc : '' %></td>
+        </tr>
+        <tr>
+            <td colspan="2">MODELO: <%= typeof modelo_um !== 'undefined' ? modelo_um : '' %></td>
+            <td colspan="2">MODELO: <%= typeof modelo_uc !== 'undefined' ? modelo_uc : '' %></td>
+        </tr>
+        <tr>
+            <td colspan="2">SERIE: <%= typeof serie_um !== 'undefined' ? serie_um : '' %></td>
+            <td colspan="2">SERIE: <%= typeof serie_uc !== 'undefined' ? serie_uc : '' %></td>
+        </tr>
+    </table>
+
+    <table>
+        <tr><td class="bg-blue text-center" colspan="4">MEDICIONES TECNICAS</td></tr>
+        <tr>
+            <td>PRESION ALTA: <%= presion_alta || '' %> PSI</td>
+            <td colspan="3">PRESION BAJA: <%= presion_baja || '' %> PSI</td>
+        </tr>
+        <tr>
+            <td colspan="2">VOLTAJE: <%= voltaje || '' %> V</td>
+            <td colspan="2">AMPERAJE: <%= amperaje || '' %></td>
+        </tr>
+        <tr><td class="bg-blue text-center" colspan="4">DESCRIPCION ACTIVIDAD REALIZADA</td></tr>
+        <tr>
+            <td colspan="4" style="height: 60px; vertical-align: top;">
+                <strong>Actividad:</strong> <%= typeof actividad_realizada !== 'undefined' ? actividad_realizada : '' %><%= typeof actividad_realizada !== 'undefined' && actividad_realizada === 'OTRO' && typeof actividad_otro !== 'undefined' && actividad_otro ? ' - ' + actividad_otro : '' %><br>
+                <%= descripcion_actividad %>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">El equipo queda en funcionamiento: SI <%= equipo_funciona ? '(X)' : '(__)' %> NO <%= !equipo_funciona ? '(X)' : '(__)' %></td>
+        </tr>
+    </table>
+
+    <table>
+        <tr><td class="bg-blue text-center">OBSERVACIONES</td></tr>
+        <tr><td style="height: 60px; vertical-align: top;"><%= observaciones || 'SIN OBSERVACIONES' %></td></tr>
+    </table>
+
+    <table style="border: none;">
+        <tr>
+            <td style="border: none; width: 50%; text-align: center;">
+                <% if (firma_entrega) { %>
+                    <img src="<%= firma_entrega %>" alt="Firma Entrega" width="150"><br>
+                <% } else { %>
+                    <br><br><br>
+                <% } %>
+                ________________________<br>ENTREGA A SATISFACCION
+            </td>
+            <td style="border: none; width: 50%; text-align: center;">
+                <% if (firma_recibe) { %>
+                    <img src="<%= firma_recibe %>" alt="Firma Recibe" width="150"><br>
+                <% } else { %>
+                    <br><br><br>
+                <% } %>
+                ________________________<br>RECIBE A SATISFACCION
+            </td>
+        </tr>
+    </table>
+
+    <% if (evidencias && evidencias.length > 0) { %>
+    <div style="page-break-before: always;">
+        <h3 class="bg-blue text-center" style="margin: 0; padding: 5px;">EVIDENCIAS FOTOGRAFICAS</h3>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-around; margin-top: 10px;">
+            <% evidencias.forEach(function(ev) { %>
+                <img src="<%= ev.url %>" style="width: 45%; margin-bottom: 10px; border: 1px solid #ccc;">
+            <% }); %>
+        </div>
+    </div>
+    <% } %>
+
+</body>
+</html>

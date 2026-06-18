@@ -1,0 +1,72 @@
+{
+  "name": "venti-sas",
+  "version": "1.0.9",
+  "description": "Venti SAS Reportes - Sistema de generacion de reportes tecnicos",
+  "main": "main.js",
+  "scripts": {
+    "start": "node index.js",
+    "postinstall": "prisma generate --schema=prisma/schema.prisma",
+    "db:check": "node scripts/check-db.js",
+    "migrate:deploy": "prisma migrate deploy --schema=prisma/schema.prisma",
+    "start:electron": "electron .",
+    "build": "electron-builder build --win",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "build": {
+    "appId": "com.ventisas.reportes",
+    "productName": "Venti SAS Reportes",
+    "executableName": "Venti SAS Reportes",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "asarUnpack": [
+      "prisma-client/**",
+      "node_modules/puppeteer-core/**",
+      "node_modules/@sparticuz/chromium/**"
+    ],
+    "extraResources": [
+      {
+        "from": "prisma",
+        "to": "prisma"
+      },
+      {
+        "from": "../frontend",
+        "to": "frontend"
+      },
+      {
+        "from": ".cache",
+        "to": ".cache"
+      },
+      {
+        "from": ".env",
+        "to": ".env"
+      }
+    ]
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "@sparticuz/chromium": "^132.0.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "ejs": "^5.0.1",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.1.1",
+    "nodemailer": "^8.0.7",
+    "puppeteer-core": "^24.40.0"
+  },
+  "devDependencies": {
+    "electron": "^41.3.0",
+    "electron-builder": "^26.8.1",
+    "prisma": "^5.22.0"
+  }
+}

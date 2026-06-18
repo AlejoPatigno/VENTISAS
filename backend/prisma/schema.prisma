@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Reporte {
+  id                    Int      @id @default(autoincrement())
+  fecha                 DateTime @default(now())
+  numero_reporte        String   @unique
+  cliente               String
+  contacto_telefono     String?
+  nombre_asesor         String?
+  asesor_cargo          String
+  direccion             String
+  ciudad                String
+  tipo_equipo           String
+  tipo_equipo_otro      String?
+  capacidad_btu         String
+  ubicacion             String?
+  refrigerante          String
+  tipo_mantenimiento    String
+  marca_um              String?
+  modelo_um             String?
+  serie_um              String?
+  marca_uc              String?
+  modelo_uc             String?
+  serie_uc              String?
+  presion_alta          Float?
+  presion_baja          Float?
+  temperatura           Float?
+  voltaje               Float?
+  amperaje              Float?
+  actividad_realizada   String?
+  actividad_otro        String?
+  descripcion_actividad String
+  equipo_funciona       Boolean  @default(true)
+  
+  // Encuesta (1 a 5)
+  tiempo_respuesta      Int?
+  atencion_colab        Int?
+  presentacion_tec      Int?
+  calidad_servicio      Int?
+  tiempo_garantia       Int?
+  servicio_post         Int?
+  observaciones         String?
+  cliente_email         String?
+  
+  // Firmas base64 o paths
+  firma_entrega         String?
+  firma_recibe          String?
+
+  evidencias            Evidencia[]
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model Evidencia {
+  id         Int      @id @default(autoincrement())
+  url        String
+  reporteId  Int
+  reporte    Reporte  @relation(fields: [reporteId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  role      String
+  createdAt DateTime @default(now())
+}

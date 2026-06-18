@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Venti S.A.S | Servicio Técnico</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#002B5C">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #002B5C;
+            --primary-light: #004b9c;
+            --secondary: #00b4d8;
+            --bg: #f4f7f9;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 43, 92, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            color: var(--text-main);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+
+        .form-content {
+            padding: 30px;
+            flex: 1;
+        }
+
+        .step {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"], input[type="password"], input[type="number"], input[type="email"], select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            color: var(--text-main);
+            background: #fff;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 43, 92, 0.1);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 30px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+        }
+
+        button {
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-prev {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-prev:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-next, .btn-submit {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 43, 92, 0.2);
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.active {
+            background: var(--primary);
+            transform: scale(1.2);
+        }
+        
+        .success-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .success-state h2 { color: var(--primary); }
+
+        /* Auth Styles */
+        #authContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #002B5C 0%, #001a3d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .auth-header {
+            padding: 30px;
+            text-align: center;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .auth-header img {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .auth-body {
+            padding: 30px;
+        }
+
+        .auth-footer {
+            padding: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+        }
+
+        .auth-footer a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div id="authContainer">
+    <div class="auth-card" id="loginCard">
+        <div class="auth-header">
+            <img src="icon-512.png" alt="Logo">
+            <h2 style="margin:0; color:var(--primary); font-size:22px;">Bienvenido</h2>
+            <p style="margin:5px 0 0; color:var(--text-muted); font-size:14px;">Ingresa tus credenciales de Venti S.A.S</p>
+        </div>
+        <div class="auth-body">
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="loginUser" required placeholder="admin">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="loginPass" required placeholder="••••••••" autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-submit" style="width:100%; margin-top:10px;">Iniciar Sesión</button>
+            </form>
+        </div>
+        <div class="auth-footer">
+            ¿No tienes cuenta? <a onclick="showRegister()">Regístrate aquí</a>
+        </div>
+    </div>
+
+    <div class="auth-card" id="registerCard" style="display:none;">
+        <div class="auth-header">
+            <h2 style="margin:0; color:var(--primary); font-size:22px;">Registro de Personal</h2>
+            <p style="margin:5px 0 0; color:var(--text-muted); font-size:14px;">Crea una cuenta para el sistema</p>
+        </div>
+        <div class="auth-body">
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="regUser" required placeholder="Ej: j.perez" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="regPass" required placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label>Cargo / Rol</label>
+                    <select id="regRole" required>
+                        <option value="" selected disabled>Seleccione su cargo...</option>
+                        <option value="TECNICO">Técnico de Servicio</option>
+                        <option value="INGENIERO">Ingeniero de Mantenimiento</option>
+                        <option value="SUPERVISOR">Supervisor de Operaciones</option>
+                        <option value="ADMINISTRATIVO">Administrativo</option>
+                        <option value="OTRO">Otro...</option>
+                    </select>
+                </div>
+                <div class="form-group" id="divCustomRole" style="display:none;">
+                    <label>Especificar Cargo</label>
+                    <input type="text" id="customRoleName" placeholder="Nombre de tu cargo">
+                </div>
+                <button type="submit" class="btn-submit" style="width:100%; margin-top:10px;">Crear Cuenta</button>
+            </form>
+        </div>
+        <div class="auth-footer">
+            ¿Ya tienes cuenta? <a onclick="showLogin()">Inicia sesión</a>
+        </div>
+    </div>
+</div>
+
+<div class="container" id="mainApp" style="display:none;">
+    <div class="header">
+        <button type="button" onclick="logout()" style="position:absolute; top:10px; right:10px; background:rgba(255,255,255,0.2); color:white; padding:5px 12px; font-size:11px; border-radius:4px; border:1px solid rgba(255,255,255,0.3);">Cerrar Sesión</button>
+        <h1>Venti S.A.S</h1>
+        <p>Reporte de Servicio Técnico Digital</p>
+    </div>
+
+    <form id="reportForm">
+        <div class="form-content">
+            <div class="progress" id="progressIndicators">
+                <div class="progress-dot active"></div>
+                <div class="progress-dot"></div>
+                <div class="progress-dot"></div>
+                <div class="progress-dot"></div>
+            </div>
+
+            <!-- Paso 1: Datos Cliente -->
+            <div class="step active" id="step1">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Cliente</label>
+                        <input type="text" name="cliente" id="cliente" required placeholder="Nombre o Razón Social">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono / Contacto</label>
+                        <input type="text" name="contacto_telefono" id="contacto_telefono" placeholder="Ej. 3001234567 - Juan">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Nombre del Asesor</label>
+                        <input type="text" name="nombre_asesor" id="nombre_asesor" placeholder="Nombre del contacto">
+                    </div>
+                    <div class="form-group">
+                        <label>Cargo del Asesor</label>
+                        <input type="text" name="asesor_cargo" id="asesor_cargo" placeholder="Persona a cargo">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Ciudad</label>
+                        <input type="text" name="ciudad" id="ciudad" placeholder="Ciudad" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Dirección</label>
+                        <input type="text" name="direccion" id="direccion" placeholder="Calle, Carrera, etc">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Correo Electrónico del Cliente</label>
+                    <input type="email" name="cliente_email" id="cliente_email" placeholder="Para envío de encuesta de satisfacción" required style="width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-md); font-size: 15px;">
+                </div>
+            </div>
+
+            <!-- Paso 2: Equipo -->
+            <div class="step" id="step2">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Tipo de Equipo</label>
+                        <select name="tipo_equipo" id="tipo_equipo" required>
+                            <option value="" selected disabled>Seleccione...</option>
+                            <option value="MINISPLIT">Minisplit</option>
+                            <option value="CASSETTE">Cassette</option>
+                            <option value="PISO TECHO">Piso Techo</option>
+                            <option value="CENTRAL">Central</option>
+                            <option value="OTRO">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="div_tipo_equipo_otro" style="display: none;">
+                        <label>Especifique Tipo</label>
+                        <input type="text" name="tipo_equipo_otro" id="tipo_equipo_otro" placeholder="¿Cuál?">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Capacidad BTU</label>
+                        <input type="text" name="capacidad_btu" id="capacidad_btu" placeholder="Ej. 24.000">
+                    </div>
+                    <div class="form-group">
+                        <label>Ubicación</label>
+                        <input type="text" name="ubicacion" id="ubicacion" placeholder="Ej. Oficina 201">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Refrigerante</label>
+                    <input type="text" name="refrigerante" id="refrigerante" placeholder="Ej. R-410A">
+                </div>
+
+                <div style="background:var(--bg); border-radius:8px; padding:15px; margin-bottom:20px;">
+                    <h4 style="margin-top:0; margin-bottom:15px; color:var(--primary); font-size:14px;">Unidad Manejadora (U.M)</h4>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Marca</label><input type="text" name="marca_um" id="marca_um"></div>
+                        <div class="form-group"><label>Modelo</label><input type="text" name="modelo_um" id="modelo_um"></div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;"><label>Serie</label><input type="text" name="serie_um" id="serie_um"></div>
+                </div>
+
+                <div style="background:var(--bg); border-radius:8px; padding:15px; margin-bottom:20px;">
+                    <h4 style="margin-top:0; margin-bottom:15px; color:var(--primary); font-size:14px;">Unidad Condensadora (U.C)</h4>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Marca</label><input type="text" name="marca_uc" id="marca_uc"></div>
+                        <div class="form-group"><label>Modelo</label><input type="text" name="modelo_uc" id="modelo_uc"></div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;"><label>Serie</label><input type="text" name="serie_uc" id="serie_uc"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Tipo de Mantenimiento</label>
+                    <select name="tipo_mantenimiento" id="tipo_mantenimiento" required>
+                        <option value="" selected disabled>Seleccione...</option>
+                        <option value="PREVENTIVO">Preventivo</option>
+                        <option value="CORRECTIVO">Correctivo</option>
+                        <option value="INSTALACION">Instalación</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Paso 3: Mediciones -->
+            <div class="step" id="step3">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Actividad a Realizar</label>
+                        <select name="actividad_realizada" id="actividad_realizada" required>
+                            <option value="" selected disabled>Seleccione...</option>
+                            <option value="Limpieza General">Limpieza General</option>
+                            <option value="Revisión de Fugas">Revisión de Fugas</option>
+                            <option value="Cambio de Repuestos">Cambio de Repuestos</option>
+                            <option value="Carga de Refrigerante">Carga de Refrigerante</option>
+                            <option value="Instalación Completa">Instalación Completa</option>
+                            <option value="OTRO">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="div_actividad_otro" style="display: none;">
+                        <label>Especifique Actividad</label>
+                        <input type="text" name="actividad_otro" id="actividad_otro" placeholder="¿Cuál?">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Presión Alta (PSI)</label>
+                        <input type="number" name="presion_alta" id="presion_alta">
+                    </div>
+                    <div class="form-group">
+                        <label>Presión Baja (PSI)</label>
+                        <input type="number" name="presion_baja" id="presion_baja">
+                    </div>
+                    <div class="form-group">
+                        <label>Voltaje (V)</label>
+                        <input type="number" name="voltaje" id="voltaje">
+                    </div>
+                    <div class="form-group">
+                        <label>Amperaje (A)</label>
+                        <input type="number" step="0.1" name="amperaje" id="amperaje">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Temperatura (°C / °F)</label>
+                    <input type="number" step="0.1" name="temperatura" id="temperatura">
+                </div>
+                <div class="form-group">
+                    <label>Descripción Adicional</label>
+                    <textarea name="descripcion_actividad" id="descripcion_actividad" rows="3" required placeholder="Describe las labores ejecutadas..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Evidencia Fotográfica (Opcional)</label>
+                    <input type="file" id="evidencia_archivos" accept="image/*" multiple style="padding: 10px;">
+                    <div id="evidencias_preview" style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;"></div>
+                </div>
+            </div>
+
+            <!-- Paso 4: Finalización -->
+            <div class="step" id="step4">
+                <h4 style="color:var(--primary); margin-top:0;">Finalización del Reporte</h4>
+                <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">
+                    La encuesta de satisfacción será enviada automáticamente al correo del cliente una vez guardado este reporte.
+                </p>
+
+                <div class="form-group">
+                    <label>Observaciones del Cliente / Técnico</label>
+                    <textarea name="observaciones" id="observaciones" rows="5" placeholder="Comentarios finales, repuestos pendientes, etc..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>¿El equipo quedó en funcionamiento?</label>
+                    <select name="equipo_funciona" id="equipo_funciona" required>
+                        <option value="" selected disabled>Seleccione...</option>
+                        <option value="true">Sí</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Success State -->
+            <div class="step success-state" id="stepSuccess">
+                <h2>¡Reporte Generado!</h2>
+                <p>El reporte y su PDF han sido registrados correctamente en la plataforma central de Venti S.A.S.</p>
+                <button type="button" class="btn-submit" style="margin-top: 20px;" onclick="window.location.reload()">Nuevo Reporte</button>
+            </div>
+        </div>
+
+        <div class="controls" id="formControls">
+            <button type="button" class="btn-prev" id="btnPrev" style="visibility: hidden;">Anterior</button>
+            <button type="button" class="btn-next" id="btnNext">Siguiente</button>
+            <button type="submit" class="btn-submit" id="btnSubmit" style="display: none;">Generar PDF y Guardar</button>
+        </div>
+    </form>
+</div>
+
+<!-- Mobile Access Floating Button -->
+<div id="mobileAccess" style="display:none;">
+    <button type="button" id="btnMobile" style="background:var(--secondary); color:white; border-radius:50px; padding:10px 20px; font-size:12px; display:flex; align-items:center; gap:8px; box-shadow:0 4px 15px rgba(0,0,0,0.2);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        Acceso Móvil
+    </button>
+    <div id="mobilePanel" style="display:none; position:absolute; bottom:60px; right:0; background:white; padding:20px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.15); width:200px; text-align:center; border:1px solid var(--border);">
+        <p style="margin:0 0 10px; font-size:12px; font-weight:600; color:var(--primary);">Escanear con el Celular</p>
+        <div id="qrcode" style="margin-bottom:10px; background:#f8fafc; padding:10px; border-radius:8px;">
+            <img id="qrImage" src="" style="width:100%; display:block;">
+        </div>
+        <p id="mobileUrl" style="margin:0; font-size:10px; color:var(--text-muted); word-break:break-all; font-family:monospace;"></p>
+        <p style="margin:8px 0 0; font-size:9px; color:#e74c3c;">*Deben estar en el mismo Wi-Fi</p>
+    </div>
+</div>
+
+<script>
+    // Auth Logic
+    const authContainer = document.getElementById('authContainer');
+    const loginCard = document.getElementById('loginCard');
+    const registerCard = document.getElementById('registerCard');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const regRole = document.getElementById('regRole');
+    const divCustomRole = document.getElementById('divCustomRole');
+
+    function showRegister() { 
+        loginCard.style.display = 'none'; 
+        registerCard.style.display = 'block';
+        setTimeout(() => document.getElementById('regUser').focus(), 50);
+    }
+    function showLogin() { 
+        registerCard.style.display = 'none'; 
+        loginCard.style.display = 'block';
+        setTimeout(() => document.getElementById('loginUser').focus(), 50);
+    }
+
+    regRole.addEventListener('change', (e) => {
+        divCustomRole.style.display = e.target.value === 'OTRO' ? 'block' : 'none';
+        if(e.target.value === 'OTRO') setTimeout(() => document.getElementById('customRoleName').focus(), 50);
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('loginUser').value;
+        const password = document.getElementById('loginPass').value;
+        
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (data.success) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                authContainer.style.display = 'none';
+                checkAuth();
+            } else {
+                alert(data.error);
+            }
+        } catch (err) {
+            alert('Error de conexión');
+        }
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('regUser').value;
+        const password = document.getElementById('regPass').value;
+        const role = regRole.value;
+        const customRole = document.getElementById('customRoleName').value;
+
+        try {
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, role, customRole })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert('Registro exitoso. Ya puedes iniciar sesión.');
+                showLogin();
+            } else {
+                alert(data.error);
+            }
+        } catch (err) {
+            alert('Error de conexión');
+        }
+    });
+
+    function checkAuth() {
+        const token = localStorage.getItem('token');
+        const mainApp = document.getElementById('mainApp');
+        if (!token) {
+            authContainer.style.display = 'flex';
+            mainApp.style.display = 'none';
+        } else {
+            authContainer.style.display = 'none';
+            mainApp.style.display = 'flex';
+            const user = JSON.parse(localStorage.getItem('user'));
+            console.log('Logged in as:', user.username, '(', user.role, ')');
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        checkAuth();
+    }
+
+    function authHeaders(extra = {}) {
+        const token = localStorage.getItem('token');
+        return {
+            ...extra,
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
+        };
+    }
+
+    checkAuth();
+
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('Service Worker registered', reg))
+                .catch(err => console.log('Service Worker registration failed', err));
+        });
+    }
+
+    // Network Info Logic
+    const btnMobile = document.getElementById('btnMobile');
+    const mobilePanel = document.getElementById('mobilePanel');
+    const qrImage = document.getElementById('qrImage');
+    const mobileUrl = document.getElementById('mobileUrl');
+
+    btnMobile.addEventListener('click', async () => {
+        if (mobilePanel.style.display === 'none') {
+            try {
+                const info = { url: window.location.origin };
+                mobileUrl.innerText = info.url;
+                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(info.url)}`;
+                mobilePanel.style.display = 'block';
+            } catch (err) {
+                console.error('Error fetching network info', err);
+            }
+        } else {
+            mobilePanel.style.display = 'none';
+        }
+    });
+
+    // Close panel when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!document.getElementById('mobileAccess').contains(e.target)) {
+            mobilePanel.style.display = 'none';
+        }
+    });
+
+    let currentStep = 1;
+    const totalSteps = 4;
+    const steps = document.querySelectorAll('.step:not(.success-state)');
+    const dots = document.querySelectorAll('.progress-dot');
+    const btnNext = document.getElementById('btnNext');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnSubmit = document.getElementById('btnSubmit');
+    const controls = document.getElementById('formControls');
+    const form = document.getElementById('reportForm');
+
+    // Logic for toggling 'Otro' fields
+    const tipoEquipoSelect = document.getElementById('tipo_equipo');
+    const divTipoEquipoOtro = document.getElementById('div_tipo_equipo_otro');
+    tipoEquipoSelect.addEventListener('change', (e) => {
+        if(e.target.value === 'OTRO') divTipoEquipoOtro.style.display = 'block';
+        else divTipoEquipoOtro.style.display = 'none';
+    });
+
+    const actividadRealizadaSelect = document.getElementById('actividad_realizada');
+    const divActividadOtro = document.getElementById('div_actividad_otro');
+    actividadRealizadaSelect.addEventListener('change', (e) => {
+        if(e.target.value === 'OTRO') divActividadOtro.style.display = 'block';
+        else divActividadOtro.style.display = 'none';
+    });
+    
+    // Preview files
+    let accumulatedFiles = [];
+    const fileInput = document.getElementById('evidencia_archivos');
+    const previewContainer = document.getElementById('evidencias_preview');
+    fileInput.addEventListener('change', () => {
+        Array.from(fileInput.files).forEach(f => {
+            accumulatedFiles.push(f);
+        });
+        renderPreviews();
+        fileInput.value = ''; // Reset to allow adding the same file again if needed
+    });
+
+    function renderPreviews() {
+        previewContainer.innerHTML = '';
+        accumulatedFiles.forEach((f, index) => {
+            const wrapper = document.createElement('div');
+            wrapper.style.position = 'relative';
+            wrapper.style.display = 'inline-block';
+
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(f);
+            img.style.height = '60px';
+            img.style.borderRadius = '4px';
+            img.style.border = '1px solid #ccc';
+            
+            const btnRemove = document.createElement('button');
+            btnRemove.innerHTML = '&times;';
+            btnRemove.style.position = 'absolute';
+            btnRemove.style.top = '-5px';
+            btnRemove.style.right = '-5px';
+            btnRemove.style.background = '#e74c3c';
+            btnRemove.style.color = 'white';
+            btnRemove.style.border = 'none';
+            btnRemove.style.borderRadius = '50%';
+            btnRemove.style.width = '20px';
+            btnRemove.style.height = '20px';
+            btnRemove.style.cursor = 'pointer';
+            btnRemove.style.fontSize = '14px';
+            btnRemove.style.lineHeight = '20px';
+            btnRemove.style.textAlign = 'center';
+            btnRemove.style.padding = '0';
+            btnRemove.onclick = (e) => {
+                e.preventDefault();
+                accumulatedFiles.splice(index, 1);
+                renderPreviews();
+            };
+
+            wrapper.appendChild(img);
+            wrapper.appendChild(btnRemove);
+            previewContainer.appendChild(wrapper);
+        });
+    }
+
+    function resizeImage(file, maxWidth = 1400, quality = 0.78) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const image = new Image();
+                image.onload = () => {
+                    const scale = Math.min(1, maxWidth / image.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(image.width * scale);
+                    canvas.height = Math.round(image.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob(blob => {
+                        if (!blob) return reject(new Error('No se pudo procesar la imagen.'));
+                        const name = file.name.replace(/\.[^.]+$/, '.jpg');
+                        resolve(new File([blob], name, { type: 'image/jpeg' }));
+                    }, 'image/jpeg', quality);
+                };
+                image.onerror = reject;
+                image.src = reader.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function updateUI() {
+        steps.forEach((s, idx) => s.classList.toggle('active', idx + 1 === currentStep));
+        dots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === currentStep));
+        
+        btnPrev.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+        
+        if (currentStep === totalSteps) {
+            btnNext.style.display = 'none';
+            btnSubmit.style.display = 'block';
+        } else {
+            btnNext.style.display = 'block';
+            btnSubmit.style.display = 'none';
+        }
+    }
+
+    btnNext.addEventListener('click', () => {
+        // Simple validation check for demo
+        const currentFields = steps[currentStep-1].querySelectorAll('[required]');
+        let valid = true;
+        currentFields.forEach(f => {
+            if(!f.value) { f.style.borderColor = 'red'; valid = false; }
+            else { f.style.borderColor = 'var(--border)'; }
+        });
+
+        if (valid && currentStep < totalSteps) {
+            currentStep++;
+            updateUI();
+        }
+    });
+
+    btnPrev.addEventListener('click', () => {
+        if (currentStep > 1) {
+            currentStep--;
+            updateUI();
+        }
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        btnSubmit.innerText = 'Subiendo Datos...';
+        btnSubmit.disabled = true;
+
+        const fd = new FormData(form);
+        const data = Object.fromEntries(fd.entries());
+        
+        // Parse numbers/booleans
+        data.presion_alta = parseFloat(data.presion_alta) || null;
+        data.presion_baja = parseFloat(data.presion_baja) || null;
+        data.voltaje = parseFloat(data.voltaje) || null;
+        data.amperaje = parseFloat(data.amperaje) || null;
+        data.temperatura = parseFloat(data.temperatura) || null;
+        
+        data.equipo_funciona = data.equipo_funciona === 'true';
+
+        data.evidencias = [];
+
+        try {
+            // Upload images first if any
+            if(accumulatedFiles.length > 0) {
+                btnSubmit.innerText = 'Subiendo Imágenes...';
+                for(let file of accumulatedFiles) {
+                    const resizedFile = await resizeImage(file);
+                    let fileData = new FormData();
+                    fileData.append('image', resizedFile);
+                    let resUpload = await fetch('/api/reportes/upload', {
+                        method: 'POST',
+                        headers: authHeaders(),
+                        body: fileData
+                    });
+                    let resultUpload = await resUpload.json();
+                    if(resultUpload.url) {
+                        data.evidencias.push({ url: resultUpload.url });
+                    }
+                }
+            }
+
+            btnSubmit.innerText = 'Guardando Reporte...';
+            const res = await fetch('/api/reportes', {
+                method: 'POST',
+                headers: authHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            
+            if(result.id) {
+                // Done! Go to success state, and offer to download PDF
+                steps.forEach(s => s.classList.remove('active'));
+                document.getElementById('stepSuccess').classList.add('active');
+                controls.style.display = 'none';
+                document.getElementById('progressIndicators').style.display = 'none';
+                
+                const pdfRes = await fetch(`/api/reportes/${result.id}/pdf`, {
+                    headers: authHeaders()
+                });
+                if (!pdfRes.ok) {
+                    throw new Error('El reporte se guardo, pero no se pudo descargar el PDF.');
+                }
+                const pdfBlob = await pdfRes.blob();
+                const downloadUrl = URL.createObjectURL(pdfBlob);
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                link.download = `reporte-${result.numero_reporte || result.id}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(downloadUrl);
+            } else {
+                alert('Error al guardar: ' + (result.error || JSON.stringify(result)));
+                btnSubmit.innerText = 'Generar PDF y Guardar';
+                btnSubmit.disabled = false;
+            }
+        } catch(err) {
+            alert('Error de conexión o red: ' + err.message);
+            btnSubmit.innerText = 'Generar PDF y Guardar';
+            btnSubmit.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>
