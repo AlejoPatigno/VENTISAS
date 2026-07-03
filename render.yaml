@@ -5,8 +5,7 @@ services:
     rootDir: backend
     plan: free
     buildCommand: npm ci
-    preDeployCommand: npm run migrate:deploy
-    startCommand: npm start
+    startCommand: npm run migrate:deploy && npm start
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:

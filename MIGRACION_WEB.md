@@ -52,8 +52,7 @@ El archivo `render.yaml` en la raiz define un servicio web con:
 
 - `rootDir: backend`
 - `buildCommand: npm ci`
-- `preDeployCommand: npm run migrate:deploy`
-- `startCommand: npm start`
+- `startCommand: npm run migrate:deploy && npm start`
 - `healthCheckPath: /api/health`
 
 En Render, crear el Blueprint desde el repositorio y completar las variables marcadas con `sync: false`.
