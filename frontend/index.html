@@ -23,6 +23,10 @@
             --shadow-soft: 0 10px 25px -5px rgba(0, 43, 92, 0.1);
         }
 
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
@@ -207,6 +211,7 @@
             justify-content: center;
             z-index: 2000;
             padding: 20px;
+            overflow-y: auto;
         }
 
         .auth-card {
@@ -217,6 +222,8 @@
             box-shadow: 0 20px 50px rgba(0,0,0,0.3);
             overflow: hidden;
             animation: slideUp 0.5s ease-out;
+            flex-shrink: 0;
+            margin: auto;
         }
 
         @keyframes slideUp {
@@ -267,6 +274,20 @@
             font-size: 11px;
             font-weight: 700;
             margin-bottom: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .grid-2 {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .form-content {
+                padding: 20px;
+            }
+
+            .controls {
+                padding: 20px;
+            }
         }
     </style>
 </head>

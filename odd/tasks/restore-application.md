@@ -8,7 +8,7 @@ Local investigation and fixes; no remote operations or production database acces
 
 ## Tasks
 - [x] T1: Protect report evidence during PDF generation and add regression proof. Route: delegated; multi-file bug fix. Commit: 8a71895. RED observed; GREEN: `node --test tests/report-pdf-evidence.test.js` (1 pass; local loopback requires elevated execution). PDF generator and database mocked.
-- [ ] T2: Repair service worker installation and stale-cache behavior with regression proof. Route: delegated; multi-file bug fix.
+- [x] T2: Repair service worker installation and stale-cache behavior with regression proof. Route: delegated; multi-file bug fix. Commit: 5e94f3f. RED observed; GREEN: `node --test tests/service-worker.test.js` (5 pass). Real-browser verification pending.
 - [ ] T3: Restore local startup and verify primary flows and mobile layout. Route: delegated; broad diagnosis and responsive work.
 - [ ] T4: Determine Render-specific failure with separately authorized remote read access and validate deployment when authorized.
 
