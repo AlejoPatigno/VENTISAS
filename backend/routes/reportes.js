@@ -115,12 +115,6 @@ router.get('/:id/pdf', async (req, res) => {
 
     const pdfBuffer = await generatePDF(reporte);
 
-    if (reporte.evidencias?.some(ev => ev.url.startsWith('data:'))) {
-      await prisma.evidencia.deleteMany({
-        where: { reporteId: reporte.id }
-      });
-    }
-
     const cleanStr = (str) => (str || '').replace(/[^a-zA-Z0-9-_ ]/g, '').trim().replace(/\s+/g, '_');
     const clienteName = cleanStr(reporte.cliente) || 'Cliente';
     const asesorName = cleanStr(reporte.nombre_asesor) || 'Asesor';
