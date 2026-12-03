@@ -8,7 +8,7 @@ const puppeteer = require('puppeteer-core');
 const chrome = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const pageUrl = pathToFileURL(path.join(__dirname, '../../frontend/index.html')).href;
 
-test('login and registration remain reachable on a narrow mobile screen', { skip: !fs.existsSync(chrome) }, async (t) => {
+test('login remains reachable on a narrow mobile screen', { skip: !fs.existsSync(chrome) }, async (t) => {
   const browser = await puppeteer.launch({ executablePath: chrome, headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -23,14 +23,7 @@ test('login and registration remain reachable on a narrow mobile screen', { skip
   });
   assert.ok(login.left >= 0 && login.right <= 320, `login overflows viewport: ${JSON.stringify(login)}`);
 
-  await page.click('#loginCard .auth-footer a');
-  await page.$eval('#authContainer', (element) => { element.scrollTop = element.scrollHeight; });
-  const registerButton = await page.$eval('#registerForm button', (element) => {
-    const rect = element.getBoundingClientRect();
-    return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
-  });
-  assert.ok(registerButton.left >= 0 && registerButton.right <= 320 && registerButton.top >= 0 && registerButton.bottom <= 568,
-    `registration button is unreachable: ${JSON.stringify(registerButton)}`);
+  assert.equal(await page.$('#registerForm'), null);
 });
 
 test('report fields stack on narrow screens but remain side by side on desktop', { skip: !fs.existsSync(chrome) }, async (t) => {

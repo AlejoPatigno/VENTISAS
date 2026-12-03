@@ -314,47 +314,6 @@
                 <button type="submit" class="btn-submit" style="width:100%; margin-top:10px;">Iniciar Sesión</button>
             </form>
         </div>
-        <div class="auth-footer">
-            ¿No tienes cuenta? <a onclick="showRegister()">Regístrate aquí</a>
-        </div>
-    </div>
-
-    <div class="auth-card" id="registerCard" style="display:none;">
-        <div class="auth-header">
-            <h2 style="margin:0; color:var(--primary); font-size:22px;">Registro de Personal</h2>
-            <p style="margin:5px 0 0; color:var(--text-muted); font-size:14px;">Crea una cuenta para el sistema</p>
-        </div>
-        <div class="auth-body">
-            <form id="registerForm">
-                <div class="form-group">
-                    <label>Usuario</label>
-                    <input type="text" id="regUser" required placeholder="Ej: j.perez" autocomplete="username">
-                </div>
-                <div class="form-group">
-                    <label>Contraseña</label>
-                    <input type="password" id="regPass" required placeholder="Mínimo 6 caracteres" autocomplete="new-password">
-                </div>
-                <div class="form-group">
-                    <label>Cargo / Rol</label>
-                    <select id="regRole" required>
-                        <option value="" selected disabled>Seleccione su cargo...</option>
-                        <option value="TECNICO">Técnico de Servicio</option>
-                        <option value="INGENIERO">Ingeniero de Mantenimiento</option>
-                        <option value="SUPERVISOR">Supervisor de Operaciones</option>
-                        <option value="ADMINISTRATIVO">Administrativo</option>
-                        <option value="OTRO">Otro...</option>
-                    </select>
-                </div>
-                <div class="form-group" id="divCustomRole" style="display:none;">
-                    <label>Especificar Cargo</label>
-                    <input type="text" id="customRoleName" placeholder="Nombre de tu cargo">
-                </div>
-                <button type="submit" class="btn-submit" style="width:100%; margin-top:10px;">Crear Cuenta</button>
-            </form>
-        </div>
-        <div class="auth-footer">
-            ¿Ya tienes cuenta? <a onclick="showLogin()">Inicia sesión</a>
-        </div>
     </div>
 </div>
 
@@ -584,28 +543,7 @@
 <script>
     // Auth Logic
     const authContainer = document.getElementById('authContainer');
-    const loginCard = document.getElementById('loginCard');
-    const registerCard = document.getElementById('registerCard');
     const loginForm = document.getElementById('loginForm');
-    const registerForm = document.getElementById('registerForm');
-    const regRole = document.getElementById('regRole');
-    const divCustomRole = document.getElementById('divCustomRole');
-
-    function showRegister() { 
-        loginCard.style.display = 'none'; 
-        registerCard.style.display = 'block';
-        setTimeout(() => document.getElementById('regUser').focus(), 50);
-    }
-    function showLogin() { 
-        registerCard.style.display = 'none'; 
-        loginCard.style.display = 'block';
-        setTimeout(() => document.getElementById('loginUser').focus(), 50);
-    }
-
-    regRole.addEventListener('change', (e) => {
-        divCustomRole.style.display = e.target.value === 'OTRO' ? 'block' : 'none';
-        if(e.target.value === 'OTRO') setTimeout(() => document.getElementById('customRoleName').focus(), 50);
-    });
 
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -632,31 +570,6 @@
         }
     });
 
-    registerForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const username = document.getElementById('regUser').value;
-        const password = document.getElementById('regPass').value;
-        const role = regRole.value;
-        const customRole = document.getElementById('customRoleName').value;
-
-        try {
-            const res = await fetch('/api/auth/register', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password, role, customRole })
-            });
-            const data = await parseApiResponse(res);
-            if (data.success) {
-                alert('Registro exitoso. Ya puedes iniciar sesión.');
-                showLogin();
-            } else {
-                alert(data.error);
-            }
-        } catch (err) {
-            alert(err.message || 'Error de conexión');
-        }
-    });
-
     async function parseApiResponse(res) {
         const text = await res.text();
         let data = {};
@@ -674,20 +587,28 @@
         return data;
     }
 
-    function checkAuth() {
+    async function checkAuth() {
         const token = localStorage.getItem('token');
         const mainApp = document.getElementById('mainApp');
-        if (!token) {
-            authContainer.style.display = 'flex';
-            mainApp.style.display = 'none';
-        } else {
+        authContainer.style.display = 'flex';
+        mainApp.style.display = 'none';
+        if (!token) return;
+        try {
+            const res = await fetch('/api/auth/session', { headers: { Authorization: `Bearer ${token}` } });
+            if (!res.ok) {
+                if ((res.status === 401 || res.status === 403) && localStorage.getItem('token') === token) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                }
+                return;
+            }
+            if (localStorage.getItem('token') !== token) return;
             authContainer.style.display = 'none';
             mainApp.style.display = 'flex';
-            const user = JSON.parse(localStorage.getItem('user'));
-            console.log('Logged in as:', user.username, '(', user.role, ')');
+        } catch (_) {
+            // Keep the app locked until the session can be checked.
         }
     }
-
     function logout() {
         localStorage.removeItem('token');
         localStorage.removeItem('user');

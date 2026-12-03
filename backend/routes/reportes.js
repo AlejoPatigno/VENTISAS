@@ -1,11 +1,11 @@
 const express = require('express');
 const router = express.Router();
+require('../report-database-config').validateReportDatabase();
 const { PrismaClient } = require('../prisma-client');
 const prisma = new PrismaClient();
 const multer = require('multer');
-const jwt = require('jsonwebtoken');
+const { authenticateToken } = require('./auth-middleware');
 const { sendSatisfactionSurvey } = require('../utils/emailSender');
-const JWT_SECRET = process.env.JWT_SECRET || 'venti-sas-secret-key-2024';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -13,23 +13,6 @@ const upload = multer({
     fileSize: Number(process.env.MAX_UPLOAD_BYTES || 5 * 1024 * 1024)
   }
 });
-
-function authenticateToken(req, res, next) {
-  const authHeader = req.headers.authorization || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-
-  if (!token) {
-    return res.status(401).json({ error: 'Token requerido' });
-  }
-
-  jwt.verify(token, JWT_SECRET, (error, user) => {
-    if (error) {
-      return res.status(403).json({ error: 'Token invalido o expirado' });
-    }
-    req.user = user;
-    next();
-  });
-}
 
 router.use(authenticateToken);
 

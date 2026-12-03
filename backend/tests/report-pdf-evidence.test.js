@@ -5,7 +5,8 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 
 test('downloading a report PDF preserves all of its evidence', async (t) => {
-  process.env.JWT_SECRET = 'test-only-secret';
+  process.env.JWT_SECRET = 'test-secret-at-least-thirty-two-characters';
+  process.env.AUTH_DATABASE_URL = 'postgresql://test:test@localhost/test';
   const report = {
     id: 1,
     numero_reporte: 'VNT-1',
@@ -17,6 +18,7 @@ test('downloading a report PDF preserves all of its evidence', async (t) => {
     ]
   };
   const database = {
+    $queryRaw: async () => [{ id: 1, username: 'worker', role: 'TECNICO' }],
     reporte: { findUnique: async () => structuredClone(report) },
     evidencia: { deleteMany: async () => { report.evidencias = []; } }
   };
@@ -41,7 +43,7 @@ test('downloading a report PDF preserves all of its evidence', async (t) => {
   });
   t.after(() => new Promise((resolve, reject) => server.close((err) => err ? reject(err) : resolve())));
   const base = `http://127.0.0.1:${server.address().port}/reportes/1`;
-  const headers = { authorization: `Bearer ${jwt.sign({ id: 1 }, process.env.JWT_SECRET)}` };
+  const headers = { authorization: `Bearer ${jwt.sign({ userId: 1 }, process.env.JWT_SECRET, { issuer: 'venti-sas', audience: 'venti-reports' })}` };
   const before = await (await fetch(base, { headers })).json();
   const pdf = await fetch(`${base}/pdf`, { headers });
   assert.equal(pdf.status, 200);

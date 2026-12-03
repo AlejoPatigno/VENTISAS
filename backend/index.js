@@ -2,12 +2,10 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
-const bcrypt = require('bcryptjs');
-const { PrismaClient } = require('./prisma-client');
 
-dotenv.config();
+if (process.env.NODE_ENV !== 'production') dotenv.config();
+require('./report-database-config').validateReportDatabase();
 
-const prisma = new PrismaClient();
 const app = express();
 
 function getLocalIP() {
@@ -53,39 +51,8 @@ const authRouter = require('./routes/auth');
 app.use('/api/reportes', reportesRouter);
 app.use('/api/auth', authRouter);
 
-async function seedAdmin() {
-  try {
-    if (process.env.SEED_ADMIN !== 'true') return;
-
-    const adminExists = await prisma.user.findUnique({
-      where: { username: 'admin' }
-    });
-
-    if (adminExists) return;
-
-    const adminPassword = process.env.ADMIN_PASSWORD;
-    if (!adminPassword) {
-      console.warn('SEED_ADMIN=true pero ADMIN_PASSWORD no esta configurada. No se creo usuario admin.');
-      return;
-    }
-
-    const hashedPassword = await bcrypt.hash(adminPassword, 10);
-    await prisma.user.create({
-      data: {
-        username: 'admin',
-        password: hashedPassword,
-        role: 'ADMINISTRADOR'
-      }
-    });
-    console.log('Admin user seeded: admin');
-  } catch (error) {
-    console.error('Error seeding admin:', error);
-  }
-}
-
 async function startServer() {
   return new Promise(async (resolve, reject) => {
-    await seedAdmin();
     const server = app.listen(0, '0.0.0.0', () => {
       const port = server.address().port;
       const ip = getLocalIP();
@@ -98,10 +65,8 @@ async function startServer() {
 
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
-  seedAdmin().finally(() => {
-    app.listen(PORT, () => {
-      console.log(`Server listening on port ${PORT}`);
-    });
+  app.listen(PORT, () => {
+    console.log(`Server listening on port ${PORT}`);
   });
 }
 
